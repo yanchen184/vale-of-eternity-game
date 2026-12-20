@@ -193,7 +193,7 @@
 ## 相關連結
 
 - 專案首頁: https://yanchen184.github.io/the-vale-of-eternity/
-- GitHub: https://github.com/yanchen184/the-vale-of-eternity
+- GitHub: https://github.com/yanchen184/vale-of-eternity-game
 - 遊戲規則參考: 桌遊 The Vale of Eternity
 
 ---
