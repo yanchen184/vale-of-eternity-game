@@ -60,6 +60,7 @@ import { createEmptyStonePool, type StonePool } from '@/types/game'
 import { StoneType } from '@/types/cards'
 import type { FinalStanding } from '@/lib/final-ranking'
 import { loadFinalStandings } from '@/lib/final-standings-loader'
+import { GameOutcomeBanner } from '@/components/game/GameOutcomeBanner'
 import { stoneLimit } from '@/lib/card-rules'
 import {
   freeSummonChainEnd, freeSummonOptions, type FreeSummonCard, type FreeSummonChoice, type InstantCheck,
@@ -2831,6 +2832,7 @@ export function MultiplayerGame() {
         showCloseButton={false}
       >
         <div className="text-center py-4">
+          {finalScoresStatus !== 'loading' && <GameOutcomeBanner standings={scores} viewerId={playerId} />}
           <h3 className="text-2xl font-bold text-vale-400 mb-6">最終分數</h3>
           {finalScoresStatus === 'loading' && (
             <p className="text-slate-300 mb-4" data-testid="final-scores-loading">正在計算最終分數…</p>
