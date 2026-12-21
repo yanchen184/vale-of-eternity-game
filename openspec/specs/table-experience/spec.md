@@ -8,7 +8,7 @@
 
 ### Requirement: 單人入口
 
-首頁「單人遊戲」SHALL 讓玩家進入一人房間的選牌階段。
+首頁「單人遊戲」SHALL 讓玩家進入一人房間的選牌階段。首頁不顯示尚未完成的「本地對戰（經典）」入口（`src/pages/Home.tsx`）。
 
 #### Scenario: 開始單人局（UI-1）
 
@@ -131,12 +131,14 @@
 
 ### Requirement: 手機行動階段本回合牌與場上怪獸不超出視窗
 
-手機 390×844 行動階段，玩家區塊同時有本回合牌與場上怪獸時，「本回合牌」與「場上怪獸」兩個區塊 SHALL 上下排列、各自完整在視窗內，寬度至少 200 px；區塊內放不下的牌在該區塊的牌列內橫向捲動（`src/components/game/PlayersFieldArea.tsx`，`lg` 以上維持左右並排）。手機目標稿 `docs/pixel-match/targets/390-playing.png`。
+手機 390×844 行動階段，玩家區塊同時有本回合牌與場上怪獸時，「本回合牌」與「場上怪獸」兩個區塊 SHALL 上下排列、各自完整在視窗內，寬度至少 200 px；區塊內放不下的牌在該區塊的牌列內橫向捲動（`src/components/game/PlayersFieldArea.tsx`，`lg` 以上維持左右並排）。小卡寬高由 `src/index.css` 的 `--vale-card-w`、`--vale-card-h` 決定：640 px 以下 8.5rem × 12.75rem，本回合兩張牌並排不需捲動；640 px 以上 10.5rem × 15.75rem。640 px 以下小卡底部顯示名稱與兩行效果摘要（`card-summary`），點擊開啟完整效果視窗（`src/components/game/Card.tsx`，視窗掛在 `document.body`）。手機目標稿 `docs/pixel-match/targets/390-playing.png`。
 
 #### Scenario: 390 行動階段（LAYOUT-390）
 
 - **WHEN** 390×844 視窗打到某位玩家同時有本回合牌與場上怪獸的行動階段
 - **THEN** `turn-cards-section` 與 `field-cards-section` 的左緣 ≥ 0、右緣 ≤ 390、寬度 ≥ 200 px
+- **THEN** 每張本回合牌都在 0～390 內，所在牌列沒有橫向捲動，摘要有文字
+- **THEN** 點第一張牌的摘要開啟完整效果視窗，視窗在視窗範圍內，按關閉後消失
 
 ### Requirement: 行動紀錄顯示中文
 
