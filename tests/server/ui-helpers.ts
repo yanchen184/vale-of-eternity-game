@@ -173,19 +173,19 @@ export async function artifactTurn(page: Page, room: LiveRoom, playerId: string)
   return artifactId
 }
 
-const templateOf = (room: LiveRoom) => (instanceId: string) => {
+export const templateOf = (room: LiveRoom) => (instanceId: string) => {
   const card = room.cards[instanceId]
   return card ? getBaseCardById(card.cardId) : undefined
 }
 
-const choiceLookupOf = (room: LiveRoom): ChoiceCardLookup => instanceId => {
+export const choiceLookupOf = (room: LiveRoom): ChoiceCardLookup => instanceId => {
   const card = room.cards[instanceId]
   const template = card && getBaseCardById(card.cardId)
   return template ? { cardId: card.cardId, element: template.element, cost: card.cost, instanceId, name: template.nameTw } : undefined
 }
 
 /** 免費召喚視窗不管選哪個選項，整條連鎖都能完成；連鎖最後一張的選擇型即時效果也要能完成。 */
-function everyFreeSummonPathCompletes(
+export function everyFreeSummonPathCompletes(
   summonedId: string,
   zones: SummonZones,
   maxField: number,
@@ -210,9 +210,9 @@ function everyFreeSummonPathCompletes(
 }
 
 /** 天狗 A003 召喚後回牌庫頂、波瑞阿斯 A004 回手牌，不能用「離開手牌」確認召喚成功 */
-const CARDS_LEAVING_FIELD_ON_SUMMON = ['A003', 'A004']
+export const CARDS_LEAVING_FIELD_ON_SUMMON = ['A003', 'A004']
 
-const coinValue = (stones: Record<string, number> = {}): number =>
+export const coinValue = (stones: Record<string, number> = {}): number =>
   (stones.ONE ?? 0) + 3 * (stones.THREE ?? 0) + 6 * (stones.SIX ?? 0)
 
 /** 畫面右側「石頭 N / 上限 顆」的 N。 */
@@ -244,7 +244,7 @@ export const discardExcess = (page: Page, request: APIRequestContext, gameId: st
   discardUntilWithinLimit(page, async () => (await fetchRoom(request, gameId)).players[playerId].stones)
 
 /** 免費召喚視窗出現時，一路選第一個選項到視窗關閉。 */
-async function resolveFreeSummon(page: Page): Promise<void> {
+export async function resolveFreeSummon(page: Page): Promise<void> {
   const modal = page.getByTestId('free-summon-modal')
   for (let i = 0; i < 4 && (await modal.isVisible()); i++) {
     await modal.locator('[data-testid^="free-summon-option-"]').first().click()

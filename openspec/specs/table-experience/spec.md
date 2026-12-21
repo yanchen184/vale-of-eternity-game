@@ -129,6 +129,15 @@
 - **WHEN** 1440×900 視窗進入行動階段
 - **THEN** 截圖 `desktop-04-action.png` 與目標稿逐區比對，差異都在容差內或已在差異表說明
 
+### Requirement: 手機行動階段本回合牌與場上怪獸不超出視窗
+
+手機 390×844 行動階段，玩家區塊同時有本回合牌與場上怪獸時，「本回合牌」與「場上怪獸」兩個區塊 SHALL 上下排列、各自完整在視窗內，寬度至少 200 px；區塊內放不下的牌在該區塊的牌列內橫向捲動（`src/components/game/PlayersFieldArea.tsx`，`lg` 以上維持左右並排）。手機目標稿 `docs/pixel-match/targets/390-playing.png`。
+
+#### Scenario: 390 行動階段（LAYOUT-390）
+
+- **WHEN** 390×844 視窗打到某位玩家同時有本回合牌與場上怪獸的行動階段
+- **THEN** `turn-cards-section` 與 `field-cards-section` 的左緣 ≥ 0、右緣 ≤ 390、寬度 ≥ 200 px
+
 ### Requirement: 行動紀錄顯示中文
 
 行動紀錄 SHALL 以中文名稱顯示每一種動作代碼（`src/lib/action-log-labels.ts` 的 `ACTION_LABELS`，含召喚效果 `card_effect`）；未知代碼顯示「其他動作」，不顯示原始代碼。
@@ -165,10 +174,11 @@
 | 桌機與手機走完整流程 | TOUR-desktop | `tests/server/tour.ui.ts` | TOUR-desktop 1440px 全流程截圖與點擊目標量測 | 已驗 |
 | 桌機與手機走完整流程 | TOUR-mobile | `tests/server/tour.ui.ts` | TOUR-mobile 390px 全流程截圖與點擊目標量測 | 已驗 |
 | 桌機對局版面對齊目標稿 | TOUR-desktop | `tests/server/tour.ui.ts` | TOUR-desktop 1440px 全流程截圖與點擊目標量測 | 已驗 |
+| 手機行動階段本回合牌與場上怪獸不超出視窗 | LAYOUT-390 | `tests/server/field-layout.ui.ts` | LAYOUT-390 行動階段本回合牌與場上怪獸區塊都在視窗內 | 已驗 |
 
 - 重連只測重新整理頁面，未在畫面測試中測網路中斷；斷線處理由 `db-remote.test.ts` 以假 WebSocket 驗。
 - 畫面測試丟石前先等畫面石頭數等於資料庫（`tests/server/ui-helpers.ts` 的 `discardExcess`）。
 - UI-7 與 EXP-1 打法固定（每回合賣一張、收一張），不涵蓋各牌效果的選擇。
 - 手機上手牌面板展開時佔畫面大半，可縮小；場上區域在面板內捲動。
 - UI-2 與 UI-5 的捕捉牌由測試指定，以便固定賣牌與召喚的內容。
-- 桌機對局版面的比對是人工逐區量測截圖，測試只產出截圖，不自動斷言像素值；其餘 5 張目標稿（手機與其他階段）尚未交付。
+- 對局版面與目標稿的比對是人工逐區量測截圖（`docs/pixel-match/`），測試不自動斷言像素值；已有桌機 1440 與手機 390 行動階段兩張目標稿，結算等其他階段沒有目標稿。
