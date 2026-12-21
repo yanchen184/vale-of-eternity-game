@@ -1,0 +1,41 @@
+/** 手機 390 行動階段：自己區塊同時有本回合牌與場上怪獸時，兩個區塊都要完整在視窗內（區塊內的牌列可橫捲）。 */
+import { expect, test } from '@playwright/test'
+import { fetchRoom, gameIdOf, playStep, shot, startGame } from './ui-helpers'
+
+const VIEWPORT = { width: 390, height: 844 }
+
+test('LAYOUT-390 行動階段本回合牌與場上怪獸區塊都在視窗內', async ({ browser }) => {
+  test.setTimeout(600_000)
+  const pages = await startGame(browser, { viewport: VIEWPORT })
+  const [host] = pages
+  const gameId = gameIdOf(host)
+  const first = await fetchRoom(host.request, gameId)
+  const byId = Object.fromEntries(first.playerIds.map((id, i) => [id, pages[i]]))
+
+  for (let step = 0; step < 300; step++) {
+    const room = await fetchRoom(host.request, gameId)
+    expect(room.status, '整局打完仍沒遇到本回合牌與場上怪獸並存的行動階段').not.toBe('ENDED')
+    const actorId = room.playerIds[room.currentPlayerIndex]
+    const actor = room.players[actorId]
+    if (room.status === 'ACTION' && (actor.currentDrawnCards?.length ?? 0) > 0 && (actor.field?.length ?? 0) > 0) {
+      const page = byId[actorId]
+      const sections = page.locator('[data-testid="turn-cards-section"], [data-testid="field-cards-section"]')
+      await expect(sections.first()).toBeVisible()
+      await sections.first().scrollIntoViewIfNeeded()
+      await shot(page, 'layout-390-action')
+      const boxes = await sections.evaluateAll(els => els.map(el => {
+        const r = el.getBoundingClientRect()
+        return { id: el.getAttribute('data-testid'), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) }
+      }))
+      expect(boxes.map(b => b.id)).toEqual(expect.arrayContaining(['turn-cards-section', 'field-cards-section']))
+      for (const box of boxes) {
+        expect(box.left, `${box.id} 左緣`).toBeGreaterThanOrEqual(0)
+        expect(box.right, `${box.id} 右緣`).toBeLessThanOrEqual(VIEWPORT.width)
+        expect(box.width, `${box.id} 寬度`).toBeGreaterThanOrEqual(200)
+      }
+      break
+    }
+    await playStep(byId, host.request, gameId)
+  }
+  await Promise.all(pages.map(page => page.context().close()))
+})

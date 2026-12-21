@@ -216,10 +216,10 @@ const PlayerFieldSection = memo(function PlayerFieldSection({
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-2">
             {/* Cards Row - Action Phase Slots + Divider + Field Cards */}
-            <div className="flex gap-4 items-start">
+            <div className="flex flex-col lg:flex-row gap-4 lg:items-start">
               {/* Action Phase Section - Fixed 2 slots - Show for all players in ACTION/RESOLUTION phase */}
               {(phase === 'ACTION' || phase === 'RESOLUTION') && player.currentTurnCards && player.currentTurnCards.length > 0 ? (
-                  <div className="flex-shrink-0 p-3 rounded-lg bg-blue-900/20 border-2 border-blue-500/40">
+                  <div data-testid="turn-cards-section" className="min-w-0 lg:flex-shrink-0 p-3 rounded-lg bg-blue-900/20 border-2 border-blue-500/40">
                     {/* Phase Label */}
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-xs lg:text-base font-bold text-blue-300 uppercase tracking-wider">
@@ -233,7 +233,7 @@ const PlayerFieldSection = memo(function PlayerFieldSection({
                     </div>
 
                     {/* Fixed 2 Slots for Action Phase Cards */}
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 overflow-x-auto">
                       {[0, 1].map((slotIndex) => {
                         const card = player.currentTurnCards?.[slotIndex]
                         return (
@@ -340,11 +340,11 @@ const PlayerFieldSection = memo(function PlayerFieldSection({
 
                 {/* Vertical Divider */}
                 {(phase === 'ACTION' || phase === 'RESOLUTION') && player.currentTurnCards && player.currentTurnCards.length > 0 ? (
-                  <div className="flex-shrink-0 w-1 bg-gradient-to-b from-blue-500/20 via-slate-600 to-blue-500/20 self-stretch rounded-full" />
+                  <div className="hidden lg:block flex-shrink-0 w-1 bg-gradient-to-b from-blue-500/20 via-slate-600 to-blue-500/20 self-stretch rounded-full" />
                 ) : null}
 
                 {/* Field Cards Section */}
-                <div className="flex-1 min-w-0 p-3 rounded-lg bg-slate-800/30 border-2 border-slate-600/30">
+                <div data-testid="field-cards-section" className="flex-1 min-w-0 p-3 rounded-lg bg-slate-800/30 border-2 border-slate-600/30">
                   {/* Field Label */}
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-xs lg:text-base font-bold text-slate-300 uppercase tracking-wider">
