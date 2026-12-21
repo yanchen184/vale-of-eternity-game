@@ -402,8 +402,15 @@ export async function expectFinalStandings(pages: Page[], room: LiveRoom): Promi
   const ordered = [...playerIds].sort((a, b) =>
     room.players[b].score - room.players[a].score ||
     (room.players[b].field?.length ?? 0) - (room.players[a].field?.length ?? 0))
-  for (const page of pages) {
+  const keyOf = (id: string) => [room.players[id].score, room.players[id].field?.length ?? 0]
+  const [topScore, topField] = keyOf(ordered[0])
+  const leaders = playerIds.filter(id => keyOf(id)[0] === topScore && keyOf(id)[1] === topField)
+  for (const [index, page] of pages.entries()) {
     await expect(page.getByRole('heading', { name: '遊戲結束' })).toBeVisible()
+    const viewerId = playerIds[index]
+    const outcome = playerIds.length === 1 ? 'solo' : !leaders.includes(viewerId) ? 'defeat' : leaders.length > 1 ? 'tie' : 'victory'
+    await expect(page.getByTestId('game-outcome'), `${room.players[viewerId].name} 的勝負標題`).toHaveAttribute('data-outcome', outcome)
+    await expect(page.getByTestId('game-outcome-title')).toHaveText({ solo: '本局完成', victory: '勝利', tie: '平手', defeat: '落敗' }[outcome])
     for (const playerId of playerIds) {
       const row = page.getByTestId(`final-standing-${playerId}`)
       await expect(row.getByTestId('final-score')).toHaveText(String(room.players[playerId].score))

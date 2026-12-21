@@ -21,3 +21,18 @@ export function rankFinalStandings<T extends FinalRankingInput>(players: readonl
     return { ...player, rank: (firstEqual === -1 ? index : firstEqual) + 1 }
   })
 }
+
+export type ViewerOutcome = 'victory' | 'tie' | 'defeat' | 'solo' | 'unknown'
+
+/** 從看畫面的玩家視角判定勝負：只有一位玩家是單人局，唯一第一名是勝利，與他人並列第一是平手，其餘落敗 */
+export function getViewerOutcome(
+  standings: readonly FinalStanding[],
+  viewerId: string | null | undefined,
+): ViewerOutcome {
+  const viewer = standings.find(standing => standing.playerId === viewerId)
+  if (!viewer) return 'unknown'
+  if (standings.length === 1) return 'solo'
+  if (viewer.rank !== 1) return 'defeat'
+  const sharedFirst = standings.filter(standing => standing.rank === 1).length
+  return sharedFirst > 1 ? 'tie' : 'victory'
+}

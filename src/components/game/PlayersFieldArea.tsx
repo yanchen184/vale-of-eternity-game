@@ -246,8 +246,8 @@ const PlayerFieldSection = memo(function PlayerFieldSection({
                                 : 'border-2 border-dashed border-blue-400/30 bg-blue-900/10'
                             )}
                             style={{
-                              width: '11rem',    // 176px - slightly larger than card (168px)
-                              height: '16.5rem', // 264px - slightly larger than card (252px)
+                              width: 'calc(var(--vale-card-w) + 0.5rem)',    // 176px - slightly larger than card (168px)
+                              height: 'calc(var(--vale-card-h) + 0.75rem)', // 264px - slightly larger than card (252px)
                             }}
                           >
                             {card ? (
@@ -369,8 +369,8 @@ const PlayerFieldSection = memo(function PlayerFieldSection({
                               : 'border-2 border-dashed border-slate-600/30 bg-slate-800/20'
                           )}
                           style={{
-                            width: '11rem',    // 176px - slightly larger than card (168px)
-                            height: '16.5rem', // 264px - slightly larger than card (252px)
+                            width: 'calc(var(--vale-card-w) + 0.5rem)',    // 176px - slightly larger than card (168px)
+                            height: 'calc(var(--vale-card-h) + 0.75rem)', // 264px - slightly larger than card (252px)
                           }}
                         >
                           {card ? (

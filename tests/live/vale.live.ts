@@ -325,8 +325,14 @@ async function expectEndScreen(byId: Record<string, Player>, room: LiveRoom, tag
   const ordered = [...room.playerIds].sort((x, y) =>
     room.players[y].score - room.players[x].score ||
     (room.players[y].field?.length ?? 0) - (room.players[x].field?.length ?? 0))
-  for (const p of Object.values(byId)) {
+  const keyOf = (id: string) => [room.players[id].score, room.players[id].field?.length ?? 0]
+  const leaders = room.playerIds.filter(id => keyOf(id)[0] === keyOf(ordered[0])[0] && keyOf(id)[1] === keyOf(ordered[0])[1])
+  for (const [viewerId, p] of Object.entries(byId)) {
     await expect(p.page.getByRole('heading', { name: '遊戲結束' })).toBeVisible({ timeout: 30_000 })
+    const outcome = room.playerIds.length === 1 ? 'solo' : !leaders.includes(viewerId) ? 'defeat' : leaders.length > 1 ? 'tie' : 'victory'
+    await expect(p.page.getByTestId('game-outcome'), `${p.key} 的勝負標題`).toHaveAttribute('data-outcome', outcome)
+    await expect(p.page.getByTestId('game-outcome-title')).toHaveText({ solo: '本局完成', victory: '勝利', tie: '平手', defeat: '落敗' }[outcome])
+    appendFileSync(`${OUT}/summary.log`, `${tag} ${p.key} outcome=${outcome}\n`)
     for (const id of room.playerIds) {
       await expect(p.page.getByTestId(`final-standing-${id}`).getByTestId('final-score')).toHaveText(String(room.players[id].score))
     }

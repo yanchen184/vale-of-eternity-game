@@ -14,6 +14,10 @@
 @layer base {
   /* CSS Variables for theming */
   :root {
+    /* 小卡尺寸：手機 390 寬時兩張本回合牌可並排不捲動 */
+    --vale-card-w: 8.5rem;
+    --vale-card-h: 12.75rem;
+
     --vale-primary-light: #a78bfa;
     --vale-primary: #7c3aed;
     --vale-primary-dark: #5b21b6;
@@ -1233,5 +1237,12 @@
       transform: scale(1.1);
       box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
     }
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --vale-card-w: 10.5rem;
+    --vale-card-h: 15.75rem;
   }
 }

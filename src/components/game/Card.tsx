@@ -6,6 +6,7 @@
 console.log('[components/game/Card.tsx] v2.25.0 loaded')
 
 import { useState, useCallback, memo } from 'react'
+import { createPortal } from 'react-dom'
 import { Flame, Droplets, TreePine, Wind, Crown, Gem } from 'lucide-react'
 import { getCardImagePath } from '@/lib/card-images'
 import type { CardInstance } from '@/types/cards'
@@ -14,6 +15,7 @@ import { PlayerMarker } from './PlayerMarker'
 import type { PlayerColor } from '@/types/player-color'
 import { getElementSellCoins } from '@/services/multiplayer-game'
 import { Modal } from '@/components/ui/Modal'
+import { getEffectDescription } from '@/lib/effect-system'
 
 // ============================================
 // ELEMENT ICON COMPONENTS
@@ -322,6 +324,7 @@ export const Card = memo(function Card({
   const [scrollOffset, setScrollOffset] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [showFullCard, setShowFullCard] = useState(false)
+  const effectText = getEffectDescription(card)
 
   const handleClick = useCallback(() => {
     // 如果有外部 onClick,優先執行
@@ -391,8 +394,8 @@ export const Card = memo(function Card({
             ${className}
           `}
           style={{
-            width: '10.5rem',
-            height: '15.75rem',
+            width: 'var(--vale-card-w)',
+            height: 'var(--vale-card-h)',
             transform: `translateY(${scrollOffset}px)`,
             transition: scrollOffset === 0 ? 'transform 0.3s ease-out' : 'none'
           }}
@@ -429,16 +432,33 @@ export const Card = memo(function Card({
               </div>
             </div>
 
-            {/* Footer: Name only */}
-            <div className="text-[10px] font-semibold text-white text-center drop-shadow-lg">
+            {/* 桌面只顯示名稱；手機顯示名稱加兩行效果摘要，全文點卡片開啟 */}
+            <div className="hidden sm:block text-[10px] font-semibold text-white text-center drop-shadow-lg">
               {card.nameTw}
             </div>
+            <button
+              type="button"
+              className="sm:hidden min-h-[44px] w-full rounded bg-slate-950/80 px-1.5 py-1 text-center"
+              onClick={(event) => {
+                event.stopPropagation()
+                setShowFullCard(true)
+              }}
+              aria-label={`查看 ${card.nameTw} 完整效果`}
+              data-testid="card-summary"
+            >
+              <div className="text-xs font-bold leading-tight text-white">{card.nameTw}</div>
+              {effectText && (
+                <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-200">
+                  {effectText}
+                </div>
+              )}
+            </button>
           </div>
 
         </div>
 
-        {/* Full Card Modal for compact cards */}
-        <Modal
+        {/* Full Card Modal for compact cards：掛到 body，避免被場上區塊的 overflow 與 transform 裁切 */}
+        {showFullCard && createPortal(<Modal
           isOpen={showFullCard}
           onClose={() => setShowFullCard(false)}
           title=""
@@ -454,7 +474,7 @@ export const Card = memo(function Card({
                 ${borderClass} ${bgClass}
                 flex-shrink-0
               `}
-              style={{ width: '35rem', height: '52.5rem' }}
+              style={{ width: 'min(35rem, calc(100vw - 6rem), calc((100dvh - 14rem) * 2 / 3))', aspectRatio: '2 / 3' }}
             >
               {/* Image */}
               <div className="absolute inset-0">
@@ -484,9 +504,9 @@ export const Card = memo(function Card({
                   <div className="text-xl font-bold text-white text-center drop-shadow-lg bg-slate-900/50 rounded py-2">
                     {card.nameTw}
                   </div>
-                  {card.effectDescriptionTw && (
+                  {effectText && (
                     <div className="text-sm text-slate-200 leading-relaxed bg-slate-900/70 rounded p-3">
-                      {card.effectDescriptionTw}
+                      {effectText}
                     </div>
                   )}
                   <div className="text-center">
@@ -498,7 +518,7 @@ export const Card = memo(function Card({
               </div>
             </div>
           </div>
-        </Modal>
+        </Modal>, document.body)}
       </>
     )
   }
@@ -649,9 +669,9 @@ export const Card = memo(function Card({
                 <div className="text-xl font-bold text-white text-center drop-shadow-lg bg-slate-900/50 rounded py-2">
                   {card.nameTw}
                 </div>
-                {card.effectDescriptionTw && (
+                {effectText && (
                   <div className="text-sm text-slate-200 leading-relaxed bg-slate-900/70 rounded p-3">
-                    {card.effectDescriptionTw}
+                    {effectText}
                   </div>
                 )}
                 <div className="text-center">

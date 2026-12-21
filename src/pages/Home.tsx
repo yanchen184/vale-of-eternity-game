@@ -11,7 +11,6 @@ import {
   Swords,
   Users,
   BookOpen,
-  Monitor,
   Library,
   Sparkles,
   Shield,
@@ -294,17 +293,6 @@ export function Home() {
             variant="accent"
             testId="multiplayer-online-btn"
             disabled={locked}
-          />
-
-          {/* Local Battle (Legacy) - Disabled */}
-          <MenuButton
-            icon={<Monitor className="w-6 h-6 text-slate-400" />}
-            title="本地對戰（經典）"
-            subtitle="開發中，敬請期待"
-            onClick={() => {}}
-            variant="secondary"
-            testId="local-game-btn"
-            disabled={true}
           />
 
           {/* Divider */}
